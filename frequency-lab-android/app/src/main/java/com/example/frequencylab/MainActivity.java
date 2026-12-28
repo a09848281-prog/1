@@ -341,27 +341,6 @@ public class MainActivity extends Activity {
         else runOnUiThread(updateUi);
     }
 
-    private void requestAndStartScan() {
-        if (Build.VERSION.SDK_INT >= 23 &&
-                checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_PERMISSION_REQUEST);
-            return;
-        }
-        startScan();
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == MIC_PERMISSION_REQUEST) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                startScan();
-            } else {
-                scanStatus.setText("マイクが許可されていないため測定できません。");
-            }
-        }
-    }
-
     private boolean supportsUnprocessedCapture() {
         if (Build.VERSION.SDK_INT < 24) return false;
         AudioManager manager = (AudioManager) getSystemService(AUDIO_SERVICE);
