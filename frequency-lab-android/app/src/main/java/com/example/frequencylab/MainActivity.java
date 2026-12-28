@@ -10,6 +10,7 @@ import android.media.AudioManager;
 import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -327,9 +328,13 @@ public class MainActivity extends Activity {
         if (oldTrack != null) {
             try { oldTrack.release(); } catch (Exception ignored) {}
         }
-        if (playbackStatus != null) playbackStatus.setText("● 停止中");
-        if (playButton != null) playButton.setEnabled(true);
-        if (stopButton != null) stopButton.setEnabled(false);
+        Runnable updateUi = () -> {
+            if (playbackStatus != null) playbackStatus.setText("● 停止中");
+            if (playButton != null) playButton.setEnabled(true);
+            if (stopButton != null) stopButton.setEnabled(false);
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) updateUi.run();
+        else runOnUiThread(updateUi);
     }
 
     private void requestAndStartScan() {
@@ -360,6 +365,12 @@ public class MainActivity extends Activity {
         minResult.setText("最小：測定中");
         maxResult.setText("最大：測定中");
         scanStatus.setText("マイクの入力を準備しています。スピーカーをふさがずにお待ちください。");
+        startTone();
+        if (!playing) {
+            scanButton.setEnabled(true);
+            scanStatus.setText("テスト音を開始できませんでした。通常の再生を確認してください。");
+            return;
+        }
         scanThread = new Thread(() -> {
             AudioRecord recorder = null;
             boolean toneStarted = false;
@@ -381,7 +392,6 @@ public class MainActivity extends Activity {
                     throw new IllegalStateException("マイクを初期化できません");
                 }
                 recorder.startRecording();
-                startTone();
                 toneStarted = playing;
                 if (!toneStarted) throw new IllegalStateException("テスト音を開始できません");
                 short[] data = new short[8192];
