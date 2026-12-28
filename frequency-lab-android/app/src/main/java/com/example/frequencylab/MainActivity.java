@@ -364,6 +364,21 @@ public class MainActivity extends Activity {
         return "MIC（標準入力）";
     }
 
+    private String propertySupportText(String value) {
+        if ("true".equalsIgnoreCase(value)) return "対応";
+        if ("false".equalsIgnoreCase(value)) return "非対応";
+        return "OSから情報なし";
+    }
+
+    private String getNearUltrasoundProperties() {
+        AudioManager manager = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (manager == null) return "近超音波情報：取得できません";
+        String mic = manager.getProperty(AudioManager.PROPERTY_SUPPORT_MIC_NEAR_ULTRASOUND);
+        String speaker = manager.getProperty(AudioManager.PROPERTY_SUPPORT_SPEAKER_NEAR_ULTRASOUND);
+        return "Android申告（18～21kHz）：マイク " + propertySupportText(mic) +
+                " ／ スピーカー " + propertySupportText(speaker);
+    }
+
     private AudioRecord openRecorder(int rate, int[] selectedSource) {
         int minBuffer = AudioRecord.getMinBufferSize(rate,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
@@ -415,6 +430,7 @@ public class MainActivity extends Activity {
                     "\n最高設定値のナイキスト上限：%,d Hz（API設定上の理論値）", highest / 2));
         }
         result.append("\n未加工入力対応：").append(supportsUnprocessedCapture() ? "OSが対応を通知" : "OSから対応通知なし");
+        result.append("\n").append(getNearUltrasoundProperties());
         return result.toString();
     }
 
