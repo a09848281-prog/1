@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         mainCard.addView(frequencyInput, matchWrap());
         frequencySlider = new SeekBar(this);
         frequencySlider.setMax(MAX_HZ - MIN_HZ);
-        frequencySlider.setProgress(21000 - MIN_HZ)
+        frequencySlider.setProgress(21000 - MIN_HZ);
         frequencySlider.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(120, 169, 255)));
         frequencySlider.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.rgb(145, 190, 255)));
         mainCard.addView(frequencySlider, matchWrap());
